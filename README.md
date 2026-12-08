@@ -79,3 +79,13 @@ If the board is enabled elsewhere, `MotoPiADC(bus=0, device=0, max_speed_hz=1_00
 ## License and attribution
 
 See [LICENSE](LICENSE). Portions of the implementation are adapted from the [Adafruit CircuitPython PCA9685 library](https://github.com/adafruit/Adafruit_CircuitPython_PCA9685); the corresponding copyright and MIT license notices are retained in the source files.
+
+## Links
+
+- [Adapted repository](https://github.com/adafruit/Adafruit_CircuitPython_PCA9685)
+- [GitHub repository](https://github.com/joy-it/JoyIT_MotoPi)
+- [Joy-IT](https://joy-it.net/)
+
+## AI assistance disclosure
+
+AI tools were used to assist with parts of the code, code review, example sketches, and documentation AI-assisted tools were used in parts of this library's development, including code implementation, code review, example sketches, and documentation. All AI-assisted content has been reviewed, verified, and tested on target hardware by our engineering team prior to release. This software is provided under the terms and warranty disclaimers of the repository's license.
