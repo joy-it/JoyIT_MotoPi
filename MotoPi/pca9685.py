@@ -76,6 +76,7 @@ class MotoPi:
         self._owns_bus = isinstance(i2c_bus, int)
         self._bus = None
         self._enable = None
+        self._adc = None
         try:
             if enable_pin is not None:
                 from gpiozero import OutputDevice
@@ -107,7 +108,18 @@ class MotoPi:
         if not math.isfinite(value) or value <= 0:
             raise ValueError("Value is not above 0")
         return value
-    
+
+    @property
+    def adc(self):
+        """
+        Analog inputs A0-A3 can be controlled with this object
+        """
+        self._check_open()
+        if self._adc is None:
+            from .adc import MotoPi_ADC
+            self._adc = MotoPi_ADC()
+        return self._adc
+
     @property
     def reference_clock_speed(self):
         """
@@ -361,6 +373,9 @@ class MotoPi:
         """
         Close the I2C bus if owned and deactivate/close the GPIO output.
         """
+        if self._adc is not None:
+            self._adc.close()
+            self._adc = None
         if self._owns_bus and self._bus is not None:
             self._bus.close()
         if self._enable is not None:

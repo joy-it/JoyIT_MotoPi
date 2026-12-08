@@ -6,12 +6,15 @@ This implementation communicates directly with the controller through `smbus2` a
 
 ## Requirements
 
-- Raspberry Pi with Python **3.9 or later** and the I²C interface enabled.
+- Raspberry Pi with Python **3.9 or later** and the I²C and SPI interface enabled.
 - Joy-IT RB-Moto3 connected to the appropriate Raspberry Pi GPIO/I²C interface.
-- Python packages: `smbus2`, `gpiozero` and `adafruit-circuitpython-motor` (declared in `pyproject.toml`).
-- The Linux user must have access to the I²C device and the configured GPIO pin.
+- Python packages: `smbus2`, `spidev`, `gpiozero` and `adafruit-circuitpython-motor` (declared in `pyproject.toml`).
+- The Linux user must have access to the I²C device, the SPI device and the configured GPIO pin.
 
 Enable I²C using `sudo raspi-config` (Interface Options → I2C), then reboot if prompted.
+
+>[!Note]
+> BCM GPIO 7 is also SPI0 CE1. Enabling SPI via `raspi-config` (`dtparam=spi=on`) activates **two** chip selects, so the kernel claims GPIO 7 as CE1. Enable SPI with a single chip select instead, see [Raspberry Pi SPI setup](#raspberry-pi-spi-setup). If GPIO 7 is still claimed by SPI, `MotoPi` raises a `RuntimeError` (or a `RuntimeWarning` if the GPIO backend took the pin over anyway) that explains the fix.
 
 ## Installation
 
@@ -40,12 +43,38 @@ pip install JoyIT-MotoPi
 | `motopi.set_pwm(channel, on, off)` | Write raw PWM on/off counter values (0–4095; `0x1000` is a special full-on/full-off flag). |
 | `motopi.write_microseconds(channel, duration)` | Set the high pulse duration in µs at the current PWM frequency; `0` turns the channel off. |
 | `motopi.all_off()` | Turn off all outputs. |
+| `motopi.adc` | Analog inputs A0–A3 (`MotoPiADC`); the SPI device is opened on first access. |
+| `adc.read(channel)` | Raw 10-bit value (0–1023) of input `0`–`3` (A0–A3). |
+| `adc.read_voltage(channel)` | Input voltage in V, relative to `vref` (3.3 V). |
+| `adc.read_all()` | Raw values of A0–A3 as a list. |
 | `motopi.reset()` | Reinitialize the controller and clock selection; turns all channels off. |
 | `motopi.deinit()` / `motopi.close()` | Turn outputs off and release resources. |
 
 >[!Note]
 > Prefer the `with MotoPi(...) as motopi:` form: it calls `deinit()` when the block ends, including on exceptions. Without a context manager, call `motopi.close()` explicitly. When the library opens the I²C bus itself, it closes that bus; when you pass an existing bus object, it leaves ownership of that bus with the caller.
 
+## Analog inputs (A0–A3)
+
+The analog inputs are read by an **MCP3004** 10-bit ADC (4 channels) on **SPI bus 0, chip select 0** (CE0 = BCM GPIO 8, physical pin 24), with a 3.3 V reference.
+
+### Raspberry Pi SPI setup
+
+The ADC only needs CE0 (GPIO 8). Enable SPI with **one** chip select, so that the kernel leaves BCM GPIO 7 (SPI0 CE1) free for the board enable output. Add both lines to `/boot/firmware/config.txt` (`/boot/config.txt` on older systems) and reboot:
+
+```bash
+dtparam=spi=on
+dtoverlay=spi0-1cs
+```
+
+Check after the reboot: only `/dev/spidev0.0` may exist, **not** `/dev/spidev0.1`.
+
+```bash
+ls /dev/spidev*
+```
+
+See `example/adc_example.py`. Unconnected inputs float and may return arbitrary values.
+
+If the board is enabled elsewhere, `MotoPiADC(bus=0, device=0, max_speed_hz=1_000_000, vref=3.3)` can also be used on its own (as a context manager or with `close()`).
 
 ## License and attribution
 

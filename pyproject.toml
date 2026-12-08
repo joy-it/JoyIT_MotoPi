@@ -19,7 +19,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 license-files = ["LICENSE"]
-dependencies = ["smbus2", "gpiozero", "adafruit-circuitpython-motor"]
+dependencies = ["smbus2", "gpiozero", "adafruit-circuitpython-motor", "spidev"]
 
 [project.urls]
 Homepage = "https://github.com/joy-it/JoyIT_MotoPi"
