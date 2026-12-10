@@ -20,7 +20,7 @@ class MotoPi_ADC:
         self._owns_spi = spi is None
         if spi is None:
             from spidev import SpiDev
-            spi = SpiDev
+            spi = SpiDev()
             try:
                 spi.open(bus, device)
                 spi.mode = 0
